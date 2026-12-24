@@ -24,6 +24,7 @@ if ($ActualSha256 -ne $ExpectedSha256) {
 
 Move-Item -Path $TempExe -Destination $DestExe -Force
 
+# Add to User PATH if not already present
 $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
 if ($UserPath -notlike "*$InstallDir*") {
     $NewPath = if ([string]::IsNullOrWhiteSpace($UserPath)) { $InstallDir } else { "$UserPath;$InstallDir" }
@@ -31,4 +32,14 @@ if ($UserPath -notlike "*$InstallDir*") {
     Write-Host "Added $InstallDir to User PATH. Restart your terminal to use '$Name'." -ForegroundColor Yellow
 }
 
+# Create Startup shortcut so Ocerna launches on Windows sign-in
+$StartupLink = Join-Path ([Environment]::GetFolderPath("Startup")) "$Name.lnk"
+$WshShell    = New-Object -ComObject WScript.Shell
+$Shortcut    = $WshShell.CreateShortcut($StartupLink)
+$Shortcut.TargetPath       = $DestExe
+$Shortcut.WorkingDirectory = $InstallDir
+$Shortcut.Save()
+
 Write-Host "$Name installed to $DestExe" -ForegroundColor Green
+Write-Host "Launching $Name..." -ForegroundColor Cyan
+Start-Process -FilePath $DestExe -WorkingDirectory $InstallDir
